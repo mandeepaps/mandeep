@@ -685,9 +685,13 @@ def load_data():
             raise RuntimeError("offline")
         data["achievements"] = fetch_achievements(user)
     except Exception as e:                           # noqa: BLE001
-        print(f"  ! achievements: {e}; using sample")
-        data["achievements"] = SAMPLE_ACH
-        sample.add("achievements")
+        if "github" in sample:                       # offline / preview build
+            print(f"  ! achievements: {e}; using sample")
+            data["achievements"] = SAMPLE_ACH
+            sample.add("achievements")
+        else:                                        # live build: never show fake badges
+            print(f"  ! achievements page unavailable ({e}); showing empty state")
+            data["achievements"] = []
     try:
         local = next((p for p in (ROOT / "avatar.jpg", ROOT / "avatar.jpeg", ROOT / "avatar.png") if p.exists()), None)
         if local:                                    # your own photo wins over the GitHub avatar
