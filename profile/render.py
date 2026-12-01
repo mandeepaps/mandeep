@@ -37,7 +37,11 @@ REPO = ROOT.parent
 STATIC = os.environ.get("STATIC") == "1"
 OFFLINE = os.environ.get("OFFLINE") == "1"
 TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
-TODAY = dt.date.today()
+try:                                     # count days in your timezone, like GitHub's calendar does
+    from zoneinfo import ZoneInfo
+    TODAY = dt.datetime.now(ZoneInfo(os.environ.get("PROFILE_TZ", "Asia/Kolkata"))).date()
+except Exception:                        # noqa: BLE001
+    TODAY = dt.date.today()
 
 # ════════════════════════════════════════════════════════════════════════════
 #  YOUR DETAILS — edit this block. Anything marked TODO is a placeholder.
