@@ -53,7 +53,10 @@ PROFILE = {
         "Designer who ships code",
     ],
     "location": "Mohali, Punjab, India",
-    "college": "Your College · 20XX – 20XX",       # TODO
+    "work": [                                    # (designation, companies) — shown in the header
+        ("Head of Operations", "FinnishLine · Sabar Social"),
+        ("Founder", "Elfix.in"),
+    ],
     "learning": "Three.js, WebRTC & system design",  # TODO
     "status": "shipping chrome extensions",
     "email": "hey@itsmandeep.in",
@@ -751,7 +754,8 @@ def heat_thresholds(values):
 #  (1) Header
 # ════════════════════════════════════════════════════════════════════════════
 GLYPH_PIN = "M9 1.5a6 6 0 0 0-6 6c0 4.5 6 9.5 6 9.5s6-5 6-9.5a6 6 0 0 0-6-6Zm0 3.6a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8Z"
-GLYPH_CAP = "M9 2.5 1 6.5l8 4 8-4-8-4ZM4.2 8.2v3.9c0 1.4 2.2 2.9 4.8 2.9s4.8-1.5 4.8-2.9V8.2M16.4 6.8v5"
+GLYPH_CASE = "M2.2 5.8h13.6v9.4H2.2ZM6.4 5.8V3.6h5.2v2.2M2.2 10h13.6"
+GLYPH_SPARK = "M9 1.2l1.9 5.9 5.9 1.9-5.9 1.9L9 16.8l-1.9-5.9L1.2 9l5.9-1.9Z"
 GLYPH_BOOK = "M1.8 3.2h4.8a2.4 2.4 0 0 1 2.4 2.4v10a1.8 1.8 0 0 0-1.8-1.8H1.8ZM16.2 3.2h-4.8A2.4 2.4 0 0 0 9 5.6v10a1.8 1.8 0 0 1 1.8-1.8h5.4Z"
 
 
@@ -916,11 +920,13 @@ def card_header(D):
               f'<rect x="{f(tx + cw)}" y="{ty - 26}" width="{f(wid + 40)}" height="36" fill="{BG}"/></g></g>')
 
     # info lines with drawn icons
-    lines = [(GLYPH_PIN, TANGERINE, "", PROFILE["location"], True),
-             (GLYPH_CAP, BUTTER, "", PROFILE["college"], False),
-             (GLYPH_BOOK, SAGE, "Learning  ", PROFILE["learning"], False)]
+    lines = [(GLYPH_PIN, TANGERINE, "", PROFILE["location"], True)]
+    for (role, org), g, col, filled in zip(PROFILE["work"][:2], [GLYPH_CASE, GLYPH_SPARK], [BUTTER, BLUSH], [False, True]):
+        lines.append((g, col, role + "  ", org, filled))
+    lines.append((GLYPH_BOOK, SAGE, "Learning  ", PROFILE["learning"], False))
+    step = 33 if len(lines) <= 3 else 29
     for k, (g, col, lab, val, filled) in enumerate(lines):
-        y = 280 + k * 33
+        y = 268 + k * step
         style = f'fill="{col}"' if filled else f'fill="none" stroke="{col}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"'
         c.add(f'<g class="fade" style="--d:{.35 + k * .12:.2f}s"><path transform="translate({x0} {y - 14})" d="{g}" {style}/>'
               + c.tspan_text(x0 + 30, y, [(lab, MUTED), (val, TEXT)], "b5", 18) + "</g>")
