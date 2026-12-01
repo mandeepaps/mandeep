@@ -565,8 +565,6 @@ def fetch_achievements(user):
         tier = re.search(r'achievement-tier-label[^>]*>\s*x(\d)', chunk)
         found[slug] = int(tier.group(1)) if tier else 1
         order.append(slug)
-    if not order:
-        raise RuntimeError("no achievements parsed")
     return [(s, found[s]) for s in order]
 
 
@@ -1159,7 +1157,7 @@ def card_stats(D):
           + f'<ellipse class="shine2" cx="{ccx - 22}" cy="{ccy - 28}" rx="22" ry="10" fill="#FFF" opacity="0" transform="rotate(-30 {ccx - 22} {ccy - 28})"/>'
           + "</g>")
     c.add(c.text(ccx, 296, "RANK", "fm", 11, MUTED, "middle", 2),
-          c.text(ccx, 322, f"top {max(p, .1):.1f}%", "b7", 18, BUTTER, "middle"))
+          c.text(ccx, 322, f"top {max(p, .1):.1f}%" if p <= 50 else "just getting started", "b7", 18 if p <= 50 else 15, BUTTER, "middle"))
     return c
 
 
@@ -1609,9 +1607,13 @@ def card_achievements(D):
     ach = D["achievements"][:24]
     per_row = 8
     rows = math.ceil(len(ach) / per_row)
-    W, H = W_FULL, 110 + rows * 178
+    W, H = W_FULL, (110 + rows * 178) if ach else 230
     c = Card("achievements", W, H, "GitHub achievements", sample="achievements" in D["sample"])
     c.add(c.heading(48, 58, "09", "GitHub Achievements", f"{len(ach)} unlocked"))
+    if not ach:
+        c.add(c.text(W / 2, 150, "No achievements unlocked yet", "b7", 22, TEXT, "middle"),
+              c.text(W / 2, 182, "merge a first pull request to unlock Pull Shark", "fm", 13, MUTED, "middle"))
+        return c
     R = 50
     gap = 140
     c.s(".hx,.hf{transform-box:fill-box;transform-origin:center}")
